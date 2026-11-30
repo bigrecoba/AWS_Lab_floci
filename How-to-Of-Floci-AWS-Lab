@@ -1,0 +1,702 @@
+Log in
+Sign up for free
+after finishing to install docker desktop, how to start using floci on windows
+
+Great! Since you've already installed Docker Desktop on Windows, you're ready to start using Floci.
+
+Floci is a local AWS emulator. It lets you develop and test AWS services such as S3, SQS, DynamoDB and Lambda on your computer without connecting to a real AWS account or paying AWS fees.
+
+I'll walk you through it step by step.
+
+Step 1. Start Docker Desktop
+Open Docker Desktop from the Windows Start menu.
+
+Wait until Docker Desktop shows that the engine is running.
+
+Open PowerShell (not necessarily as Administrator).
+
+Verify Docker is working:
+
+
+powershell
+docker --version
+docker compose version
+docker info
+If these commands work, Docker is ready.
+
+Step 2. Install Floci
+The easiest method on Windows is to use Floci's official PowerShell installer.
+
+In PowerShell, execute:
+
+
+powershell
+iwr https://floci.io/install.ps1 -useb | iex
+This installs the Floci CLI.
+
+Verify the installation:
+
+
+powershell
+floci --version
+If Windows says floci is not recognized, close and reopen PowerShell, then try again.
+
+
+Floci
++1
+Step 3. Start Floci
+Make sure Docker Desktop is still running.
+
+In PowerShell, execute:
+
+
+powershell
+floci start
+Floci will start and use Docker to run the local AWS emulator.
+
+Check its status:
+
+
+powershell
+floci status
+The AWS endpoint is:
+
+
+text
+http://localhost:4566
+Step 4. Open the Floci web interface
+Open your browser and visit:
+
+Floci Web Console 
+2026年6月 Flociアップデートまとめ、CloudFormationとWebコンソールに対応した1ヵ月 | DevelopersIO
+ 
+You can use the console to inspect and manage your local AWS resources.
+
+Step 5. Try your first AWS service (S3)
+To interact with Floci using AWS commands, you'll need the AWS CLI installed.
+
+Check whether it's installed:
+
+
+powershell
+aws --version
+If installed, configure your PowerShell session to connect to Floci:
+
+
+powershell
+$env:AWS_ENDPOINT_URL="http://localhost:4566"
+$env:AWS_ACCESS_KEY_ID="test"
+$env:AWS_SECRET_ACCESS_KEY="test"
+$env:AWS_DEFAULT_REGION="us-east-1"
+Now create your first S3 bucket:
+
+
+powershell
+aws s3 mb s3://my-first-bucket
+List your buckets:
+
+
+powershell
+aws s3 ls
+If you see my-first-bucket, congratulations! Your local AWS environment is working.
+
+Step 6. Useful Floci commands
+Command
+
+Purpose
+
+floci start
+
+Start Floci
+
+floci status
+
+Check status
+
+floci logs --follow
+
+Watch logs
+
+floci doctor
+
+Diagnose problems
+
+floci stop
+
+Stop Floci
+
+These commands are documented by the Floci maintainers. 
+
+Floci
++1
+
+Your complete workflow
+Start Docker Desktop
+
+Wait until Docker Engine is running.
+
+Open PowerShell
+
+Run your Floci commands.
+
+Start Floci
+
+
+powershell
+floci start
+Open the web console
+
+http://localhost:4566/_floci/ui 
+
+Develop and test AWS services
+
+S3, DynamoDB, SQS, Lambda and more.
+
+When you're finished:
+
+
+powershell
+floci stop
+What I recommend learning next
+Start with these AWS services in this order:
+
+S3 – Store files and documents.
+
+DynamoDB – Work with NoSQL databases.
+
+SQS – Build message queues.
+
+Lambda – Run serverless functions.
+
+API Gateway – Build APIs connected to Lambda.
+
+One question: What is your main goal with Floci?
+
+A. Learn AWS locally from scratch.
+
+B. Develop and test a Java / Spring Boot application.
+
+C. Develop and test a Node.js application.
+
+D. Simulate a complete AWS environment locally.
+
+I can guide you through a practical Windows project with Floci, Docker Desktop and your chosen technology.
+
+
+The current machine does not support all of the following CPU features that are required by the image: [CX8, CMOV, FXSR, MMX, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, POPCNT, LZCNT, AVX, AVX2, BMI1, BMI2, FMA, F16C].
+Please rebuild the executable with an appropriate setting of the -march option.
+
+This error means that the executable you're trying to run was compiled for a CPU with newer instruction-set support than the CPU environment currently available to it.
+
+Since you're running Docker Desktop on Windows with Floci, the problem may be related to CPU compatibility between Docker, Windows, and the container image.
+
+The important part is:
+
+
+text
+The current machine does not support all of the following CPU features:
+AVX, AVX2, SSE4_2, BMI1, BMI2, FMA...
+1. First, check your CPU
+Open PowerShell and execute:
+
+
+powershell
+Get-CimInstance Win32_Processor |
+Select-Object Name, Manufacturer
+This tells us which processor is installed.
+
+2. Check whether virtualization is enabled
+Run:
+
+
+powershell
+systeminfo
+Look at the Hyper-V Requirements section.
+
+Also open Task Manager:
+
+Press Ctrl + Shift + Esc.
+
+Select Performance.
+
+Select CPU.
+
+Look for Virtualization: Enabled.
+
+3. Check Docker's environment
+Run:
+
+
+powershell
+docker info
+Then:
+
+
+powershell
+docker run --rm alpine uname -m
+This checks whether Docker can run a basic Linux container.
+
+4. Possible solutions
+Depending on the cause:
+
+Situation
+
+Possible solution
+
+Older physical CPU
+
+Use an image compiled for an older CPU architecture
+
+Virtual machine
+
+Enable CPU feature passthrough
+
+Docker Desktop / WSL2
+
+Check CPU virtualization and WSL configuration
+
+Incompatible executable
+
+Rebuild it with a compatible -march setting
+
+For example, if you're compiling a Linux executable, a more compatible setting might be:
+
+
+bash
+-march=x86-64
+However, this only works if the actual CPU supports the required baseline features.
+
+5. I need three details to identify the exact fix
+Please run these commands in PowerShell and share the results.
+
+Command 1:
+
+
+powershell
+Get-CimInstance Win32_Processor | Select-Object Name
+Command 2:
+
+
+powershell
+docker info --format '{{.Architecture}}'
+Command 3:
+
+
+powershell
+wsl --status
+Also, tell me where you see this error:
+
+A. When executing floci start.
+
+B. When Docker downloads or starts the Floci container.
+
+C. When opening the Floci web console.
+
+D. When running an application inside Floci.
+
+With these details, I can help determine whether you need to change Docker settings, use a different Floci image, or rebuild an executable.
+
+
+when i run floci start
+
+Thanks, that helps narrow it down.
+
+If the error appears immediately after running:
+
+
+powershell
+floci start
+then the problem is most likely that one of the executables inside the Floci Docker image requires CPU instructions that your current machine or virtualized environment does not expose.
+
+It does not necessarily mean Docker Desktop is incorrectly installed.
+
+Let's identify the cause before changing anything.
+
+I found an important detail in Floci's official documentation: Floci provides a Windows standalone executable, so you may not need Docker to run Floci itself. Docker is still useful for services that require containers. 
+
+Floci
++1
+
+Step 1. Run these diagnostic commands
+In PowerShell, execute:
+
+
+powershell
+floci --version
+Then:
+
+
+powershell
+floci doctor
+And:
+
+
+powershell
+docker info --format '{{.Architecture}}'
+Step 2. Check your processor
+Run:
+
+
+powershell
+Get-CimInstance Win32_Processor |
+Format-List Name, Manufacturer, AddressWidth
+Step 3. Try the alternative installation
+If the CPU error comes from the Docker image rather than the Floci CLI, we can try the standalone Windows executable.
+
+Official installation instructions:
+
+Floci installation documentation 
+Send me these results
+Please copy and paste:
+
+The output of floci doctor.
+
+Your processor name.
+
+The complete error message from floci start.
+
+Don't reinstall Docker or change your BIOS settings yet.
+
+I want to identify exactly which executable is requesting AVX2 and the other CPU instructions before recommending a fix.
+
+
+Name         : Intel(R) Core(TM) i7-2620M CPU @ 2.70GHz
+Manufacturer : GenuineIntel
+AddressWidth : 64  PS C:\Users\PC> floci start
+The current machine does not support all of the following CPU features that are required by the image: [CX8, CMOV, FXSR, MMX, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, POPCNT, LZCNT, AVX, AVX2, BMI1, BMI2, FMA, F16C].
+Please rebuild the executable with an appropriate setting of the -march option.
+PS C:\Users\PC> floci --version
+The current machine does not support all of the following CPU features that are required by the image: [CX8, CMOV, FXSR, MMX, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, POPCNT, LZCNT, AVX, AVX2, BMI1, BMI2, FMA, F16C].
+Please rebuild the executable with an appropriate setting of the -march option.
+PS C:\Users\PC> floci doctor
+The current machine does not support all of the following CPU features that are required by the image: [CX8, CMOV, FXSR, MMX, SSE, SSE2, SSE3, SSSE3, SSE4_1, SSE4_2, POPCNT, LZCNT, AVX, AVX2, BMI1, BMI2, FMA, F16C].
+Please rebuild the executable with an appropriate setting of the -march option.
+PS C:\Users\PC> docker info --format '{{.Architecture}}'
+x86_64
+
+Thank you. Now we have identified the problem.
+
+Your processor is:
+
+Intel Core i7-2620M @ 2.70 GHz (2nd-generation Intel Sandy Bridge).
+
+This is an older 64-bit processor.
+
+The important distinction is:
+
+Your CPU supports x86-64.
+
+It supports SSE through SSE4.2 and AVX.
+
+It does not support AVX2, BMI1, BMI2 or F16C.
+
+The Floci executable is demanding all of these instructions before it even starts.
+
+Therefore, this is not a Docker installation problem. Even floci --version fails, which tells us the failure occurs before Floci can perform its normal operations.
+
+Reinstalling Docker will not fix this.
+
+Solution: Use the Java version of Floci
+The good news is that Floci provides a JVM fallback. This avoids relying on the native executable that is failing on your processor.
+
+Step 1. Install Java 25
+Check your Java version:
+
+
+powershell
+java -version
+You need Java 25 or newer.
+
+If you don't have it, download it from:
+
+Eclipse Temurin Java 
+Step 2. Download Floci JAR
+Open the official Floci CLI releases:
+
+Floci CLI releases on GitHub 
+Download floci.jar from the latest release.
+
+Save it somewhere convenient, for example:
+
+
+text
+C:\floci\floci.jar
+Step 3. Test Floci
+In PowerShell:
+
+
+powershell
+cd C:\floci
+java -jar floci.jar version
+If this works, you've bypassed the native CLI executable.
+
+Step 4. Start Floci
+Run:
+
+
+powershell
+java -jar floci.jar start
+Then open:
+
+Floci local endpoint 
+Important: The Java fallback solves the CLI executable compatibility problem, but the Docker image itself may also require AVX2. We need to test that separately.
+
+Your i7-2620M does not support AVX2, so if the container image requires it, we'll need a compatible image or another execution environment.
+
+Let's start with Java 25 and the JAR approach. This is the simplest workaround to try without replacing your computer. 
+
+GitHub
++1
+
+
+Error: Unable to access jarfile floci.jar
+
+This error means Java cannot find floci.jar in your current directory. It doesn't mean Java is broken.
+
+Let's fix it.
+
+Step 1. Check where you saved the JAR
+In PowerShell, run:
+
+
+powershell
+dir C:\floci
+Do you see floci.jar in the list?
+
+Step 2. If the file is in Downloads
+Try:
+
+
+powershell
+dir "$env:USERPROFILE\Downloads\*.jar"
+If you see the Floci JAR, run it using its full path:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" version
+Step 3. If you haven't downloaded it yet
+Open the official releases page:
+
+Download Floci releases 
+Download the actual JAR asset, not the source code ZIP.
+
+Step 4. Tell me what you get
+Run this command:
+
+
+powershell
+Get-ChildItem "$env:USERPROFILE\Downloads" -Filter "*.jar"
+Paste the output here.
+
+I'll give you the exact command to launch Floci based on where the file is located.
+
+
+Directory: C:\Users\PC\Downloads
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        11/29/2026   7:45 PM        3446065 floci.jar
+
+Perfect! Your floci.jar is successfully downloaded.
+
+It's located here:
+
+
+text
+C:\Users\PC\Downloads\floci.jar
+Step 1. Run Floci using Java
+Open PowerShell and execute:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" version
+Step 2. Start Floci
+If the version command works, execute:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+Step 3. Check the result
+If Floci starts successfully, open:
+
+http://localhost:4566 
+
+If you get another error, copy and paste the complete message here.
+
+One important thing: Your Intel i7-2620M does not support AVX2. If the Java CLI starts but Docker reports another CPU compatibility error, we'll need to address the Docker image separately.
+
+
+now, everything is working. Next time what i should do to start it
+
+Great! Now that Floci is working, starting it next time is very simple.
+
+You do not need to reinstall anything or download the JAR again.
+
+Your routine every time you want to use Floci
+Step 1. Start Docker Desktop
+Open Docker Desktop from the Windows Start menu.
+
+Wait until Docker Engine is running.
+
+Step 2. Open PowerShell
+Run this command:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+Step 3. Open Floci
+Open your browser:
+
+Floci local endpoint 
+If you use the web console, try:
+
+Floci Web Console 
+Step 4. When finished
+In PowerShell, stop Floci with:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" stop
+Your Floci cheat sheet
+Start Floci
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+Stop Floci
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" stop
+Check version
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" version
+My recommendation: Keep the floci.jar file in your Downloads folder for now. Don't move or rename it.
+
+One important detail: use the Java command rather than floci start, because your older Intel processor cannot run the native Floci executable.
+
+
+ok, could you make this as un How-to for me in pdf format
+
+Worked for 5s
+Absolutely! I've prepared a step-by-step how-to guide specifically for your Windows computer, including the Java workaround for your Intel i7-2620M processor.
+
+I can't attach a verified PDF file directly here, but you can save the following guide as a PDF using Ctrl + P → Save as PDF.
+
+Writing
+
+
+HOW-TO GUIDE
+How to Start and Stop Floci on Windows
+Environment: Windows + Docker Desktop + Java + Floci
+
+Computer: Intel Core i7-2620M
+
+1. Purpose
+This guide explains how to start and stop Floci whenever you want to use your local AWS development environment.
+
+Important: Because the Intel i7-2620M does not support AVX2, use the Java JAR version of Floci instead of the native floci command.
+
+2. Prerequisites
+Before starting Floci, make sure:
+
+Docker Desktop is installed.
+Docker Desktop is running.
+Java is installed.
+The Floci JAR file is located at:
+C:\Users\PC\Downloads\floci.jar
+
+3. Start Floci
+Step 1 — Open Docker Desktop
+Open the Windows Start menu.
+Search for Docker Desktop.
+Launch Docker Desktop.
+Wait until Docker Engine is running.
+Step 2 — Open PowerShell
+Open the Windows Start menu.
+Search for PowerShell.
+Open Windows PowerShell.
+Step 3 — Start Floci
+Copy and paste this command:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+Press Enter.
+
+Wait for Floci to finish starting.
+
+Step 4 — Open Floci
+Open your web browser and visit:
+
+Local endpoint: http://localhost:4566
+Web console: http://localhost:4566/_floci/ui
+Your local Floci environment is now ready!
+
+4. Stop Floci
+When you finish working with Floci, open PowerShell and execute:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" stop
+Wait for Floci to stop.
+
+You can then close Docker Desktop if you no longer need it.
+
+5. Useful Commands
+
+Purpose	Command
+Start Floci	java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+Stop Floci	java -jar "$env:USERPROFILE\Downloads\floci.jar" stop
+Check version	java -jar "$env:USERPROFILE\Downloads\floci.jar" version
+6. Troubleshooting
+Problem: Java cannot access the JAR file.
+
+Check that the file exists:
+
+
+powershell
+dir "$env:USERPROFILE\Downloads\floci.jar"
+Problem: Floci does not start.
+
+Check that Docker Desktop is running and that Java is installed:
+
+
+powershell
+java -version
+Problem: CPU instruction error.
+
+Do not use:
+
+
+powershell
+floci start
+Use the Java version instead:
+
+
+powershell
+java -jar "$env:USERPROFILE\Downloads\floci.jar" start
+7. Daily Startup Checklist
+Start Docker Desktop.
+Wait for Docker Engine.
+Open PowerShell.
+Execute the Java Floci startup command.
+Open http://localhost:4566.
+Start developing and testing!
+Remember: You only need to install Floci once. For everyday use, simply start Docker Desktop and run the Java command.
+
+End of guide.
+
+Save it as a PDF
+Press Ctrl + P in this conversation.
+
+Select Save as PDF as the printer.
+
+Name the file Floci_Windows_How_To.pdf.
+
+Click Save.
+
+You'll then have your own Floci Windows instruction manual!
